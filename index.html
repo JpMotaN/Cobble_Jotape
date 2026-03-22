@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cobblemon Pokedex - Guia de Evoluções</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#1a1a2e;--bg2:#16213e;--bg3:#0f3460;
+  --card:#1e2a4a;--card-hover:#253560;
+  --text:#e0e0e0;--text2:#a0a0b0;
+  --accent:#e94560;--accent2:#533483;
+  --green:#27ae60;--yellow:#f39c12;--red:#e74c3c;
+}
+body{font-family:'Segoe UI',Tahoma,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+a{color:var(--accent);text-decoration:none}
+
+/* HEADER */
+.header{background:linear-gradient(135deg,var(--bg2),var(--bg3));padding:30px 20px;text-align:center;border-bottom:3px solid var(--accent)}
+.header h1{font-size:2.2em;margin-bottom:5px;background:linear-gradient(90deg,var(--accent),#ff6b81);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.header p{color:var(--text2);font-size:0.95em}
+.stats{display:flex;gap:20px;justify-content:center;margin-top:15px;flex-wrap:wrap}
+.stat{background:rgba(255,255,255,0.05);padding:8px 18px;border-radius:20px;font-size:0.85em}
+.stat strong{color:var(--accent)}
+
+/* SEARCH & FILTERS */
+.controls{background:var(--bg2);padding:20px;position:sticky;top:0;z-index:100;border-bottom:1px solid rgba(255,255,255,0.1)}
+.controls-inner{max-width:1200px;margin:0 auto}
+.search-bar{display:flex;gap:10px;margin-bottom:12px}
+.search-bar input{flex:1;padding:12px 18px;border:2px solid rgba(255,255,255,0.1);border-radius:10px;background:var(--bg);color:var(--text);font-size:1em;outline:none;transition:border 0.3s}
+.search-bar input:focus{border-color:var(--accent)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.filter-group{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.filter-group label{font-size:0.8em;color:var(--text2);margin-right:4px}
+.filter-btn{padding:6px 14px;border:1px solid rgba(255,255,255,0.15);border-radius:8px;background:transparent;color:var(--text2);cursor:pointer;font-size:0.8em;transition:all 0.2s}
+.filter-btn:hover{border-color:var(--accent);color:var(--text)}
+.filter-btn.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.filter-btn.type-btn.active{color:#fff;border-color:transparent}
+.results-count{font-size:0.85em;color:var(--text2);margin-top:8px}
+
+/* MAIN GRID */
+.container{max-width:1200px;margin:0 auto;padding:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px}
+
+/* POKEMON CARD */
+.card{background:var(--card);border-radius:12px;padding:16px;border:1px solid rgba(255,255,255,0.05);transition:all 0.3s;cursor:pointer}
+.card:hover{transform:translateY(-2px);border-color:var(--accent);background:var(--card-hover)}
+.card-header{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.card-num{font-size:0.8em;color:var(--text2);font-weight:bold;min-width:40px}
+.card-name{font-size:1.1em;font-weight:bold;flex:1}
+.card-gen{font-size:0.7em;background:var(--accent2);padding:3px 8px;border-radius:10px;color:#ddd}
+.types{display:flex;gap:5px;margin-bottom:10px}
+.type-badge{padding:3px 10px;border-radius:6px;font-size:0.75em;font-weight:bold;color:#fff;text-transform:uppercase}
+.spawn-badge{font-size:0.7em;padding:3px 8px;border-radius:10px;margin-left:auto}
+.spawn-yes{background:rgba(39,174,96,0.2);color:#2ecc71;border:1px solid rgba(39,174,96,0.3)}
+.spawn-no{background:rgba(231,76,60,0.2);color:#e74c3c;border:1px solid rgba(231,76,60,0.3)}
+
+/* EVOLUTION DETAILS */
+.evo-section{margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.05)}
+.evo-title{font-size:0.8em;color:var(--accent);margin-bottom:6px;font-weight:bold}
+.evo-item{background:rgba(255,255,255,0.03);padding:8px 12px;border-radius:8px;margin-bottom:6px;font-size:0.85em;border-left:3px solid var(--accent)}
+.evo-item.regional{border-left-color:var(--yellow)}
+.evo-target{font-weight:bold;color:#fff}
+.evo-method{color:var(--text2);margin-top:3px;font-size:0.9em}
+.evo-reqs{color:var(--yellow);font-size:0.85em}
+.pre-evo{font-size:0.8em;color:var(--text2);margin-bottom:8px}
+.pre-evo span{color:var(--accent)}
+
+/* FORMS */
+.forms-section{margin-top:8px}
+.form-tag{display:inline-block;padding:2px 8px;border-radius:6px;font-size:0.7em;background:rgba(83,52,131,0.3);color:#bb86fc;margin:2px}
+
+/* BASE STATS */
+.stats-grid{display:grid;grid-template-columns:60px 1fr 35px;gap:3px;margin-top:8px;font-size:0.78em}
+.stat-label{color:var(--text2)}
+.stat-bar-bg{background:rgba(255,255,255,0.08);border-radius:4px;height:14px;overflow:hidden}
+.stat-bar{height:100%;border-radius:4px;transition:width 0.5s}
+.stat-val{text-align:right;font-weight:bold}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:200;justify-content:center;align-items:center;padding:20px}
+.modal-overlay.show{display:flex}
+.modal{background:var(--bg2);border-radius:16px;max-width:600px;width:100%;max-height:85vh;overflow-y:auto;padding:24px;border:1px solid rgba(255,255,255,0.1);position:relative}
+.modal-close{position:absolute;top:12px;right:16px;font-size:1.5em;cursor:pointer;color:var(--text2);background:none;border:none}
+.modal-close:hover{color:var(--accent)}
+.modal h2{font-size:1.5em;margin-bottom:4px}
+.modal .detail-row{display:flex;gap:10px;margin:6px 0;font-size:0.9em}
+.modal .detail-label{color:var(--text2);min-width:100px}
+.modal .detail-value{color:var(--text)}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:8px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--bg3);border-radius:4px}
+::-webkit-scrollbar-thumb:hover{background:var(--accent)}
+
+/* TYPE COLORS */
+.type-normal{background:#A8A878}.type-fire{background:#F08030}.type-water{background:#6890F0}
+.type-electric{background:#F8D030;color:#333}.type-grass{background:#78C850}.type-ice{background:#98D8D8;color:#333}
+.type-fighting{background:#C03028}.type-poison{background:#A040A0}.type-ground{background:#E0C068;color:#333}
+.type-flying{background:#A890F0}.type-psychic{background:#F85888}.type-bug{background:#A8B820;color:#333}
+.type-rock{background:#B8A038}.type-ghost{background:#705898}.type-dragon{background:#7038F8}
+.type-dark{background:#705848}.type-steel{background:#B8B8D0;color:#333}.type-fairy{background:#EE99AC;color:#333}
+
+@media(max-width:768px){
+  .header h1{font-size:1.5em}
+  .grid{grid-template-columns:1fr}
+  .stats{gap:8px}
+  .search-bar input{font-size:0.9em;padding:10px 14px}
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Cobblemon Pokedex</h1>
+  <p>Guia Completo de Evoluções &bull; Cobblemon 1.7.3</p>
+  <div class="stats">
+    <div class="stat"><strong id="totalSpecies">0</strong> Espécies</div>
+    <div class="stat"><strong id="totalSpawns">0</strong> Com Spawn</div>
+    <div class="stat"><strong id="totalEvos">0</strong> Com Evolução</div>
+    <div class="stat"><strong id="totalForms">0</strong> Formas Alternativas</div>
+  </div>
+</div>
+
+<div class="controls">
+  <div class="controls-inner">
+    <div class="search-bar">
+      <input type="text" id="searchInput" placeholder="Buscar por nome, número ou tipo...">
+    </div>
+    <div class="filters">
+      <div class="filter-group">
+        <label>Geração:</label>
+        <button class="filter-btn active" data-gen="all">Todas</button>
+        <button class="filter-btn" data-gen="1">I</button>
+        <button class="filter-btn" data-gen="2">II</button>
+        <button class="filter-btn" data-gen="3">III</button>
+        <button class="filter-btn" data-gen="4">IV</button>
+        <button class="filter-btn" data-gen="5">V</button>
+        <button class="filter-btn" data-gen="6">VI</button>
+        <button class="filter-btn" data-gen="7">VII</button>
+        <button class="filter-btn" data-gen="8">VIII</button>
+        <button class="filter-btn" data-gen="9">IX</button>
+      </div>
+      <div class="filter-group">
+        <label>Filtro:</label>
+        <button class="filter-btn active" data-filter="all">Todos</button>
+        <button class="filter-btn" data-filter="has-evo">Com Evolução</button>
+        <button class="filter-btn" data-filter="regional">Formas Regionais</button>
+        <button class="filter-btn" data-filter="spawns">Spawna</button>
+        <button class="filter-btn" data-filter="no-spawn">Sem Spawn</button>
+        <button class="filter-btn" data-filter="unobtainable">Impossível Obter</button>
+      </div>
+    </div>
+    <div class="results-count" id="resultsCount"></div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="grid" id="pokemonGrid"></div>
+</div>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modal"></div>
+</div>
+
+<script>
+let allData = null;
+let currentGen = 'all';
+let currentFilter = 'all';
+let searchText = '';
+
+function normName(n) { return n.toLowerCase().replace(/[-_\s.:'''`"]/g, ''); }
+
+const TYPE_NAMES_PT = {
+  normal:'Normal',fire:'Fogo',water:'Água',electric:'Elétrico',grass:'Planta',ice:'Gelo',
+  fighting:'Lutador',poison:'Veneno',ground:'Terra',flying:'Voador',psychic:'Psíquico',
+  bug:'Inseto',rock:'Pedra',ghost:'Fantasma',dragon:'Dragão',dark:'Sombrio',steel:'Aço',fairy:'Fada'
+};
+
+const EVO_METHODS_PT = {
+  level_up: 'Subir de nível',
+  item_interact: 'Usar item',
+  trade: 'Trocar',
+  damage_taken: 'Receber dano',
+  recoil: 'Dano de recuo',
+  shed: 'Shedinja (slot vazio)',
+  friendship: 'Amizade',
+  walk: 'Andar',
+};
+
+function formatItemName(id) {
+  if (!id) return '';
+  return id.replace('cobblemon:', '').replace('mega_showdown:', '').replace('minecraft:', '')
+    .split('_').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+}
+
+const BIOME_TRANSLATIONS = {
+  'is_beach':'Praia','is_tropical_island':'Ilha Tropical','is_volcanic':'Vulcânico',
+  'is_ocean':'Oceano','is_coast':'Costa','is_cold_ocean':'Oceano Frio',
+  'is_hills':'Colinas','is_freezing':'Gelado/Neve','is_taiga':'Taiga',
+  'is_dripstone':'Caverna Dripstone','is_lush':'Caverna Lush',
+  'is_mushroom':'Cogumelo','is_plains':'Planícies','is_cave':'Caverna',
+  'is_mountain':'Montanha','is_plateau':'Planalto','is_swamp':'Pântano',
+  'is_jungle':'Selva','is_hot':'Quente/Deserto','is_sparse_vegetation':'Vegetação Esparsa',
+  'is_dense_vegetation':'Vegetação Densa','snowy_beach':'Praia Nevada',
+  'nether/is_crimson':'Nether Crimson','nether/is_forest':'Nether Floresta','nether/is_overgrowth':'Nether Overgrowth',
+  'is_nether':'Nether','is_end':'End','is_overworld':'Overworld',
+};
+
+function formatBiomeName(tag) {
+  if (!tag) return '';
+  // Look up actual biome values from biomeTags
+  const tagKey = tag.replace('#cobblemon:evolution/regional/', '').replace('#cobblemon:', '').replace('#minecraft:', '');
+  if (allData && allData.biomeTags && allData.biomeTags[tagKey]) {
+    const biomes = allData.biomeTags[tagKey];
+    return biomes.map(b => {
+      const clean = b.replace('#cobblemon:','').replace('#minecraft:','').replace('minecraft:','');
+      return BIOME_TRANSLATIONS[clean] || formatItemName(clean);
+    }).join(', ');
+  }
+  // Fallback: parse tag name
+  const region = tagKey.replace(/.*_/, '').replace('biome', '');
+  const regionMap = {alola:'Alola (Praia/Tropical)',kanto:'Kanto (Padrão)',galar:'Galar (Cogumelo)',hisui:'Hisui (Colinas/Neve)'};
+  return regionMap[region] || formatItemName(tagKey);
+}
+
+function describeEvolution(evo) {
+  let method = EVO_METHODS_PT[evo.variant] || evo.variant;
+  let details = [];
+
+  if (evo.requiredContext) {
+    details.push('Item: ' + formatItemName(evo.requiredContext));
+  }
+
+  for (const req of evo.requirements || []) {
+    switch (req.variant) {
+      case 'level':
+        if (req.minLevel) details.push('Level mínimo: ' + req.minLevel);
+        break;
+      case 'biome':
+        if (req.biomeCondition) {
+          details.push('Bioma: ' + formatBiomeName(req.biomeCondition));
+        }
+        break;
+      case 'time_range':
+        const time = req.timeRange || req.range;
+        if (time === 'night') details.push('Horário: Noite');
+        else if (time === 'day') details.push('Horário: Dia');
+        else if (time === 'dusk') details.push('Horário: Entardecer');
+        else if (time === 'dawn') details.push('Horário: Amanhecer');
+        else if (time) details.push('Horário: ' + time);
+        break;
+      case 'friendship':
+        details.push('Amizade alta');
+        break;
+      case 'held_item':
+        if (req.identifier) details.push('Segurando: ' + formatItemName(req.identifier));
+        break;
+      case 'defeat':
+        details.push('Derrotar ' + (req.amount || '?') + 'x ' + (req.target || '').split(' ')[0]);
+        break;
+      case 'move':
+        if (req.identifier) details.push('Saber o golpe: ' + formatItemName(req.identifier));
+        break;
+      case 'party_member':
+        if (req.pokemon) details.push('Ter na equipe: ' + req.pokemon);
+        break;
+      case 'moon_phase':
+        details.push('Fase da lua: ' + (req.moonPhase || 'Lua Cheia'));
+        break;
+      case 'weather':
+        details.push('Clima: ' + (req.identifier || 'específico'));
+        break;
+      case 'attack_defence':
+        details.push('Atk vs Def: ' + (req.ratio || 'proporção específica'));
+        break;
+      case 'gender':
+        details.push('Gênero: ' + (req.pokemon === 'male' ? 'Macho' : 'Fêmea'));
+        break;
+      case 'stat_equal':
+        details.push('Stats específicos iguais');
+        break;
+      case 'damage_taken':
+        if (req.amount) details.push('Receber ' + req.amount + ' HP de dano');
+        break;
+      case 'use_move':
+        if (req.identifier) details.push('Usar ' + formatItemName(req.identifier) + (req.amount ? ' ' + req.amount + 'x' : ''));
+        break;
+      case 'world':
+        if (req.identifier) details.push('Dimensão: ' + req.identifier.replace('minecraft:', ''));
+        break;
+      default:
+        if (req.variant && req.variant !== 'any') details.push(req.variant);
+    }
+  }
+
+  return { method, details };
+}
+
+function getStatColor(val) {
+  if (val < 50) return '#e74c3c';
+  if (val < 80) return '#f39c12';
+  if (val < 100) return '#27ae60';
+  if (val < 130) return '#2980b9';
+  return '#8e44ad';
+}
+
+function isRegional(sp) {
+  const hasRegionalForms = sp.forms.some(f =>
+    f.labels.some(l => l.includes('alolan') || l.includes('galarian') || l.includes('hisuian') || l.includes('paldean'))
+  );
+  const hasRegionalEvo = sp.evolutions.some(e =>
+    e.result.includes('alolan') || e.result.includes('galarian') || e.result.includes('hisuian') || e.result.includes('paldean')
+  );
+  return hasRegionalForms || hasRegionalEvo;
+}
+
+// Pre-computed obtainability map (built once on data load)
+let obtainableSet = null;
+
+function buildObtainableSet() {
+  const spawnSet = new Set(allData.spawns.map(normName));
+  const obtainable = new Set();
+  const specMap = {};
+  allData.species.forEach(sp => specMap[normName(sp.name)] = sp);
+
+  // Step 1: Mark all spawning pokemon as obtainable
+  allData.species.forEach(sp => {
+    if (spawnSet.has(normName(sp.name))) obtainable.add(normName(sp.name));
+  });
+
+  // Step 2: Propagate through evolutions (repeat until stable)
+  let changed = true;
+  while (changed) {
+    changed = false;
+    allData.species.forEach(sp => {
+      const nn = normName(sp.name);
+      if (!obtainable.has(nn)) return;
+      // Mark all evolution targets as obtainable
+      const allEvos = [...sp.evolutions];
+      sp.forms.forEach(f => { if (f.evolutions) allEvos.push(...f.evolutions); });
+      allEvos.forEach(evo => {
+        const target = normName(evo.result.split(' ')[0]);
+        if (!obtainable.has(target)) { obtainable.add(target); changed = true; }
+      });
+    });
+  }
+
+  // Step 3: Also check preEvolution chains (child is obtainable if parent is)
+  changed = true;
+  while (changed) {
+    changed = false;
+    allData.species.forEach(sp => {
+      const nn = normName(sp.name);
+      if (obtainable.has(nn)) return;
+      if (sp.preEvolution && obtainable.has(normName(sp.preEvolution))) {
+        // Only if parent actually evolves to this
+        const parent = specMap[normName(sp.preEvolution)];
+        if (parent) {
+          const allEvos = [...parent.evolutions];
+          parent.forms.forEach(f => { if (f.evolutions) allEvos.push(...f.evolutions); });
+          if (allEvos.some(e => normName(e.result.split(' ')[0]) === nn)) {
+            obtainable.add(nn); changed = true;
+          }
+        }
+      }
+    });
+  }
+
+  obtainableSet = obtainable;
+}
+
+function isUnobtainable(sp) { return !obtainableSet.has(normName(sp.name)); }
+
+function renderCard(sp) {
+  const spawns = allData.spawns.some(s => normName(s) === normName(sp.name));
+  const hasEvos = sp.evolutions.length > 0;
+  const regional = isRegional(sp);
+
+  let evosHtml = '';
+  if (hasEvos) {
+    evosHtml += '<div class="evo-section"><div class="evo-title">Evoluções</div>';
+    for (const evo of sp.evolutions) {
+      const { method, details } = describeEvolution(evo);
+      const isReg = evo.result.includes('alolan') || evo.result.includes('galarian') ||
+                    evo.result.includes('hisuian') || evo.result.includes('paldean');
+      evosHtml += `<div class="evo-item ${isReg ? 'regional' : ''}">
+        <div class="evo-target">${evo.result}</div>
+        <div class="evo-method">${method}</div>
+        ${details.length ? '<div class="evo-reqs">' + details.join(' | ') + '</div>' : ''}
+      </div>`;
+    }
+    evosHtml += '</div>';
+  }
+
+  // Show form-specific evolutions (skip Bias forms - they're just priority inversions)
+  for (const form of sp.forms) {
+    if (form.evolutions && form.evolutions.length > 0 && !form.name.includes('Bias')) {
+      evosHtml += `<div class="evo-section"><div class="evo-title">Evoluções (${form.name})</div>`;
+      for (const evo of form.evolutions) {
+        const { method, details } = describeEvolution(evo);
+        const isReg = evo.result.includes('alolan') || evo.result.includes('galarian') ||
+                      evo.result.includes('hisuian') || evo.result.includes('paldean');
+        evosHtml += `<div class="evo-item ${isReg ? 'regional' : ''}">
+          <div class="evo-target">${evo.result}</div>
+          <div class="evo-method">${method}</div>
+          ${details.length ? '<div class="evo-reqs">' + details.join(' | ') + '</div>' : ''}
+        </div>`;
+      }
+      evosHtml += '</div>';
+    }
+  }
+
+  let preEvoHtml = '';
+  if (sp.preEvolution) {
+    preEvoHtml = `<div class="pre-evo">Evolui de: <span>${sp.preEvolution}</span></div>`;
+  }
+
+  let formsHtml = '';
+  const regForms = sp.forms.filter(f =>
+    !f.name.includes('Bias') && f.labels.some(l =>
+      l.includes('alolan') || l.includes('galarian') || l.includes('hisuian') || l.includes('paldean')
+    )
+  );
+  if (regForms.length > 0) {
+    formsHtml = '<div class="forms-section">' + regForms.map(f =>
+      `<span class="form-tag">${f.name}</span>`
+    ).join('') + '</div>';
+  }
+
+  return `<div class="card" data-dex="${sp.nationalPokedexNumber}" onclick="showModal(${sp.nationalPokedexNumber})">
+    <div class="card-header">
+      <span class="card-num">#${String(sp.nationalPokedexNumber).padStart(4, '0')}</span>
+      <span class="card-name">${sp.name}</span>
+      <span class="card-gen">Gen ${sp.generation}</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:5px;margin-bottom:8px">
+      <div class="types">
+        <span class="type-badge type-${sp.primaryType}">${TYPE_NAMES_PT[sp.primaryType] || sp.primaryType}</span>
+        ${sp.secondaryType ? `<span class="type-badge type-${sp.secondaryType}">${TYPE_NAMES_PT[sp.secondaryType] || sp.secondaryType}</span>` : ''}
+      </div>
+      <span class="spawn-badge ${spawns ? 'spawn-yes' : 'spawn-no'}">${spawns ? 'Spawna' : 'Sem Spawn'}</span>
+    </div>
+    ${preEvoHtml}
+    ${formsHtml}
+    ${evosHtml}
+  </div>`;
+}
+
+function showModal(dex) {
+  const sp = allData.species.find(s => s.nationalPokedexNumber === dex);
+  if (!sp) return;
+
+  const bs = sp.baseStats;
+  const statNames = {hp:'HP',attack:'Atk',defence:'Def',special_attack:'SpAtk',special_defence:'SpDef',speed:'Spd'};
+  const total = Object.values(bs).reduce((a,b) => a+b, 0);
+
+  let statsHtml = '<div class="stats-grid">';
+  for (const [key, label] of Object.entries(statNames)) {
+    const val = bs[key] || 0;
+    const pct = Math.min(val / 255 * 100, 100);
+    statsHtml += `<div class="stat-label">${label}</div>
+      <div class="stat-bar-bg"><div class="stat-bar" style="width:${pct}%;background:${getStatColor(val)}"></div></div>
+      <div class="stat-val">${val}</div>`;
+  }
+  statsHtml += `<div class="stat-label" style="font-weight:bold">Total</div>
+    <div></div><div class="stat-val" style="color:var(--accent)">${total}</div>`;
+  statsHtml += '</div>';
+
+  const spawns = allData.spawns.some(s => normName(s) === normName(sp.name));
+
+  let evosDetail = '';
+  if (sp.evolutions.length > 0) {
+    evosDetail += '<h3 style="color:var(--accent);margin:16px 0 8px">Evoluções</h3>';
+    for (const evo of sp.evolutions) {
+      const { method, details } = describeEvolution(evo);
+      const isReg = evo.result.includes('alolan') || evo.result.includes('galarian') ||
+                    evo.result.includes('hisuian') || evo.result.includes('paldean');
+      evosDetail += `<div class="evo-item ${isReg ? 'regional' : ''}" style="margin-bottom:10px">
+        <div class="evo-target" style="font-size:1.05em">${evo.result}</div>
+        <div class="evo-method">${method}</div>
+        ${details.map(d => '<div class="evo-reqs">' + d + '</div>').join('')}
+        ${evo.learnableMoves.length ? '<div style="font-size:0.8em;color:var(--text2);margin-top:4px">Aprende: ' + evo.learnableMoves.join(', ') + '</div>' : ''}
+      </div>`;
+    }
+  }
+
+  for (const form of sp.forms) {
+    if (form.evolutions && form.evolutions.length > 0 && !form.name.includes('Bias')) {
+      evosDetail += `<h3 style="color:var(--yellow);margin:16px 0 8px">Evoluções (${form.name})</h3>`;
+      for (const evo of form.evolutions) {
+        const { method, details } = describeEvolution(evo);
+        evosDetail += `<div class="evo-item regional" style="margin-bottom:10px">
+          <div class="evo-target" style="font-size:1.05em">${evo.result}</div>
+          <div class="evo-method">${method}</div>
+          ${details.map(d => '<div class="evo-reqs">' + d + '</div>').join('')}
+        </div>`;
+      }
+    }
+  }
+
+  const abilities = [...(sp.abilities || [])];
+  if (sp.hiddenAbility) abilities.push(sp.hiddenAbility + ' (HA)');
+
+  document.getElementById('modal').innerHTML = `
+    <button class="modal-close" onclick="closeModal()">&times;</button>
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+      <span style="font-size:1.2em;color:var(--text2);font-weight:bold">#${String(sp.nationalPokedexNumber).padStart(4,'0')}</span>
+      <h2>${sp.name}</h2>
+      <span class="card-gen">Gen ${sp.generation}</span>
+    </div>
+    <div style="display:flex;gap:6px;margin-bottom:12px">
+      <span class="type-badge type-${sp.primaryType}">${TYPE_NAMES_PT[sp.primaryType] || sp.primaryType}</span>
+      ${sp.secondaryType ? `<span class="type-badge type-${sp.secondaryType}">${TYPE_NAMES_PT[sp.secondaryType] || sp.secondaryType}</span>` : ''}
+      <span class="spawn-badge ${spawns ? 'spawn-yes' : 'spawn-no'}" style="margin-left:auto">${spawns ? 'Spawna Naturalmente' : 'Sem Spawn Natural'}</span>
+    </div>
+    ${sp.preEvolution ? `<div class="detail-row"><span class="detail-label">Evolui de:</span><span class="detail-value" style="color:var(--accent)">${sp.preEvolution}</span></div>` : ''}
+    <div class="detail-row"><span class="detail-label">Altura:</span><span class="detail-value">${(sp.height/10).toFixed(1)}m</span></div>
+    <div class="detail-row"><span class="detail-label">Peso:</span><span class="detail-value">${(sp.weight/10).toFixed(1)}kg</span></div>
+    <div class="detail-row"><span class="detail-label">Catch Rate:</span><span class="detail-value">${sp.catchRate}</span></div>
+    <div class="detail-row"><span class="detail-label">Egg Groups:</span><span class="detail-value">${sp.eggGroups.join(', ') || '-'}</span></div>
+    <div class="detail-row"><span class="detail-label">Abilities:</span><span class="detail-value">${abilities.join(', ') || '-'}</span></div>
+    <h3 style="color:var(--accent);margin:16px 0 8px">Base Stats</h3>
+    ${statsHtml}
+    ${evosDetail}
+    ${sp.forms.filter(f => f.name).length > 0 ? '<h3 style="color:var(--accent);margin:16px 0 8px">Formas</h3>' +
+      sp.forms.filter(f => f.name).map(f => `<span class="form-tag">${f.name}</span>`).join('') : ''}
+  `;
+  document.getElementById('modalOverlay').classList.add('show');
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('show');
+}
+
+function filterAndRender() {
+  let filtered = allData.species;
+
+  if (currentGen !== 'all') {
+    filtered = filtered.filter(sp => sp.generation === parseInt(currentGen));
+  }
+
+  if (searchText) {
+    const q = searchText.toLowerCase();
+    filtered = filtered.filter(sp =>
+      sp.name.toLowerCase().includes(q) ||
+      String(sp.nationalPokedexNumber).includes(q) ||
+      sp.primaryType.includes(q) || (sp.secondaryType || '').includes(q) ||
+      (TYPE_NAMES_PT[sp.primaryType] || '').toLowerCase().includes(q) ||
+      (TYPE_NAMES_PT[sp.secondaryType] || '').toLowerCase().includes(q) ||
+      sp.evolutions.some(e => e.result.toLowerCase().includes(q)) ||
+      sp.forms.some(f => f.name.toLowerCase().includes(q))
+    );
+  }
+
+  switch (currentFilter) {
+    case 'has-evo':
+      filtered = filtered.filter(sp => sp.evolutions.length > 0 || sp.forms.some(f => f.evolutions && f.evolutions.length > 0));
+      break;
+    case 'regional':
+      filtered = filtered.filter(sp => isRegional(sp));
+      break;
+    case 'spawns':
+      filtered = filtered.filter(sp => allData.spawns.some(s => normName(s) === normName(sp.name)));
+      break;
+    case 'no-spawn':
+      filtered = filtered.filter(sp => !allData.spawns.some(s => normName(s) === normName(sp.name)));
+      break;
+    case 'unobtainable':
+      filtered = filtered.filter(sp => isUnobtainable(sp));
+      break;
+  }
+
+  const grid = document.getElementById('pokemonGrid');
+  grid.innerHTML = filtered.map(renderCard).join('');
+  document.getElementById('resultsCount').textContent = `Mostrando ${filtered.length} de ${allData.species.length} Pokémon`;
+}
+
+// Event listeners
+document.getElementById('searchInput').addEventListener('input', e => {
+  searchText = e.target.value;
+  filterAndRender();
+});
+
+document.querySelectorAll('[data-gen]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('[data-gen]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentGen = btn.dataset.gen;
+    filterAndRender();
+  });
+});
+
+document.querySelectorAll('[data-filter]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('[data-filter]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentFilter = btn.dataset.filter;
+    filterAndRender();
+  });
+});
+
+document.getElementById('modalOverlay').addEventListener('click', e => {
+  if (e.target === e.currentTarget) closeModal();
+});
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+// Load data
+fetch('data.json')
+  .then(r => r.json())
+  .then(data => {
+    allData = data;
+    buildObtainableSet();
+    document.getElementById('totalSpecies').textContent = data.species.length;
+    document.getElementById('totalSpawns').textContent = data.spawns.length;
+    document.getElementById('totalEvos').textContent = data.species.filter(s => s.evolutions.length > 0).length;
+    document.getElementById('totalForms').textContent = data.species.reduce((n, s) => n + s.forms.filter(f =>
+      f.labels.some(l => l.includes('alolan') || l.includes('galarian') || l.includes('hisuian') || l.includes('paldean'))
+    ).length, 0);
+    filterAndRender();
+  });
+</script>
+</body>
+</html>
